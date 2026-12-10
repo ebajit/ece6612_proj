@@ -6,7 +6,7 @@ conda create -n <env_name> Python=3.11
 2. Activate the Conda environment:
 
 ```bash
-conda activate 6612_final
+conda activate <env_name>
 ```
 
 # Static Analysis Tool Usage
