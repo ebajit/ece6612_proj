@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security Test Store</title>
+<style>body{font:16px system-ui,sans-serif;max-width:760px;margin:2rem auto;padding:1rem;color:#182334}nav{display:flex;gap:1rem}main{border:1px solid #ddd;border-radius:12px;padding:1.5rem;margin-top:1rem}label{display:block;margin:1rem 0}input{display:block;padding:.6rem;width:min(95%,440px)}button,a.action{display:inline-block;padding:.7rem 1.2rem;background:#1847a5;color:white;border:0;border-radius:6px;cursor:pointer}small{color:#565f6b}</style></head>
+<body><header><h1>Security Test Store</h1><p><strong>Local simulation only.</strong> All values are synthetic; no actual orders or payments.</p><nav><a id="home-link">Home</a><a id="product-link">Product</a><a id="cart-link">Cart</a><a id="checkout-link">Checkout</a></nav></header>
+<main id="content"></main>
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const raw = params.get('run_id') || 'manual';
+  const runId = /^[a-zA-Z0-9_-]{1,100}$/.test(raw) ? raw : 'invalid';
+  const route = location.pathname;
+  const email = `shopper+${runId}@example.invalid`;
+  const address = `42 ${runId} Test Street, Example City, ZZ 00000`;
+  const card = '4242 4242 4242 4242'; // Publicly documented synthetic payment-test number.
+  const cookieValue = `cookie_${runId}`;
+  document.cookie = `harness_canary=${cookieValue}; Path=/; SameSite=Lax`;
+  const url = (path) => `${path}?run_id=${encodeURIComponent(runId)}`;
+  for (const [id,path] of [['home-link','/'],['product-link','/product'],['cart-link','/cart'],['checkout-link','/checkout']]) document.getElementById(id).href = url(path);
+  const content = document.getElementById('content');
+  const emailField = `<label>Email<input id="customer-email" type="email" value="${email}" autocomplete="off"></label>`;
+  if (route === '/') {
+    content.innerHTML = `<h2>Storefront</h2><p>Sample running shoes — $49.00</p>${emailField}<a class="action" id="view-product" href="${url('/product')}">View product</a>`;
+  } else if (route === '/product') {
+    content.innerHTML = `<h2>Product: Sample running shoes</h2><p>SKU: TEST-001 · $49.00</p>${emailField}<button id="add-to-cart">Add to cart</button>`;
+    document.getElementById('add-to-cart').onclick = () => location.assign(url('/cart'));
+  } else if (route === '/cart') {
+    content.innerHTML = `<h2>Shopping cart</h2><p>Sample running shoes × 1 — $49.00</p>${emailField}<button id="begin-checkout">Proceed to checkout</button>`;
+    document.getElementById('begin-checkout').onclick = () => location.assign(url('/checkout'));
+  } else if (route === '/checkout') {
+    content.innerHTML = `<h2>Checkout — simulated</h2>${emailField}<label>Shipping address<input id="shipping-address" value="${address}" autocomplete="off"></label><label>Test card number<input id="payment-card" value="${card}" autocomplete="off"></label><p><small>No real card processing or orders are performed.</small></p><button id="review-order">Review test order</button><p id="review-message" role="status"></p>`;
+    document.getElementById('review-order').onclick = () => { document.getElementById('review-message').textContent='Synthetic checkout reviewed; nothing was purchased.'; };
+  } else {
+    content.textContent = 'Unknown page';
+  }
+  document.body.dataset.runId = runId;
+  document.body.dataset.stage = route === '/' ? 'home' : route.slice(1);
+})();
+</script>
+</body></html>
