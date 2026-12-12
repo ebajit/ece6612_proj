@@ -1,0 +1,9 @@
+extension,idle_external,shopping_external,other_external,external_records,matching_origin,external_canary_matches,incomplete_records,witness_count,capture_hash_verified
+baseline,0,4,0,4,0,0,0,0,True
+camelizer,12,4,0,16,0,0,0,0,True
+capitaloneshopping,270,6,1,277,21,0,1,4,True
+honey,110,10,0,120,3,0,0,4,True
+keepa,2,4,0,6,1,0,0,0,True
+rakuten,246,5,0,251,4,0,0,0,True
+retailmenot,113,14,3,130,9,0,4,4,True
+studentbeans,1,5,0,6,1,0,0,4,True
